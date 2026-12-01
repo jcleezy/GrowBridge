@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
     <meta name="google-site-verification" content="qMsInRSPELp8Fs43n4bt-rYABZIbTyydQg8K0vQ_0S0" />
 
 
@@ -196,6 +196,14 @@
     <label for="product-quantity">Quantity</label>
     <input type="number" id="product-quantity"
         placeholder="Enter quantity" min="1" required>
+
+    <label for="product-image">Product Image <span class="form-hint">Optional · JPG, PNG or WebP up to 5 MB</span></label>
+    <input type="file" id="product-image" accept="image/jpeg,image/png,image/webp">
+    <div id="product-image-preview" class="product-image-preview" hidden>
+        <img id="product-image-preview-img" alt="Selected product preview">
+        <button type="button" id="product-image-clear" class="btn-ghost">Remove image</button>
+    </div>
+    <p id="product-image-status" class="form-hint">Add a clear photo so buyers can recognize your product.</p>
 
     <button type="submit">Add Product</button>
 
@@ -421,6 +429,6 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="i18n.js?v=9"></script>
 <script src="supabase-config.js?v=9"></script>
-<script src="supabase-sync.js?v=9"></script>
+<script src="supabase-sync.js?v=10"></script>
 </body>
 </html>

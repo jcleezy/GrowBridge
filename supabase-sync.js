@@ -119,7 +119,7 @@
         if (!Array.isArray(list)) return Promise.resolve();
         var uid = session.user.id, now = new Date().toISOString();
         var rows = list.filter(function (p) { return p && p.name; }).map(function (p) {
-            return { seller_id: uid, name: String(p.name), price: Number(p.price) || 0, quantity: Math.max(0, parseInt(p.quantity, 10) || 0), updated_at: now };
+            return { seller_id: uid, name: String(p.name), price: Number(p.price) || 0, quantity: Math.max(0, parseInt(p.quantity, 10) || 0), image_url: p.image_url ? String(p.image_url) : null, updated_at: now };
         });
         var step = rows.length ? client.from("products").upsert(rows, { onConflict: "seller_id,name" }) : Promise.resolve({});
         return step.then(function (r) {

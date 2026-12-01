@@ -10,6 +10,13 @@ let products = JSON.parse(localStorage.getItem("growbridgeProducts")) || [
 let productList = document.getElementById("product-list");
 let totalValue = document.getElementById("total-value");
 let productForm = document.getElementById("product-form");
+let productImageInput = document.getElementById("product-image");
+let productImagePreview = document.getElementById("product-image-preview");
+let productImagePreviewImg = document.getElementById("product-image-preview-img");
+let productImageClear = document.getElementById("product-image-clear");
+let productImageStatus = document.getElementById("product-image-status");
+let selectedProductImage = null;
+let selectedProductImageUrl = "";
 // SALES ELEMENTS
 let saleProduct = document.getElementById("sale-product");
 let salesForm = document.getElementById("sales-form");
@@ -391,9 +398,12 @@ function displayProducts() {
     filteredProducts.forEach(function(product) {
 
         let row = document.createElement("tr");
+        let productVisual = product.image_url
+            ? '<img class="inventory-product-image" src="' + esc(product.image_url) + '" alt="' + esc(product.name) + '">'
+            : '<span class="inventory-product-fallback">' + esc((product.name || "P").slice(0, 1).toUpperCase()) + '</span>';
 
         row.innerHTML = `
-            <td>${esc(product.name)}</td>
+            <td><span class="inventory-product-cell">${productVisual}<span>${esc(product.name)}</span></span></td>
             <td>TSh ${product.price.toLocaleString("en-TZ")}</td>
             <td>${product.quantity}</td>
             <td>
@@ -459,6 +469,56 @@ function displayProducts() {
 
 
 
+function resetProductImage() {
+    selectedProductImage = null;
+    selectedProductImageUrl = "";
+    if (productImageInput) productImageInput.value = "";
+    if (productImagePreview) productImagePreview.hidden = true;
+    if (productImagePreviewImg) productImagePreviewImg.removeAttribute("src");
+    if (productImageStatus) productImageStatus.textContent = "Add a clear photo so buyers can recognize your product.";
+}
+
+function uploadProductImage(file) {
+    let cloud = window.gbCloud;
+    if (!file) return Promise.resolve("");
+    if (!cloud || !cloud.client || !cloud.session) {
+        return Promise.reject(new Error("Sign in online to upload product images."));
+    }
+    let ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    let path = cloud.session.user.id + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+    return cloud.client.storage.from("product-images").upload(path, file, {
+        cacheControl: "31536000",
+        contentType: file.type,
+        upsert: false
+    }).then(function (result) {
+        if (result.error) throw result.error;
+        return cloud.client.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+    });
+}
+
+if (productImageInput) {
+    productImageInput.addEventListener("change", function () {
+        let file = productImageInput.files && productImageInput.files[0];
+        if (!file) { resetProductImage(); return; }
+        if (["image/jpeg", "image/png", "image/webp"].indexOf(file.type) === -1) {
+            alert("Please choose a JPG, PNG, or WebP image.");
+            resetProductImage();
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            alert("Please choose an image smaller than 5 MB.");
+            resetProductImage();
+            return;
+        }
+        selectedProductImage = file;
+        selectedProductImageUrl = URL.createObjectURL(file);
+        productImagePreviewImg.src = selectedProductImageUrl;
+        productImagePreview.hidden = false;
+        productImageStatus.textContent = file.name + " selected. It will be uploaded when you add the product.";
+    });
+}
+if (productImageClear) productImageClear.addEventListener("click", resetProductImage);
+
 // Add new product
 productForm.addEventListener("submit", function(event) {
 
@@ -479,18 +539,27 @@ if (!Number.isFinite(price) || !Number.isFinite(quantity) || price <= 0 || quant
         return;
     }
 
-    // Add product
-    products.push({
-        name: name.trim(),
-        price: price,
-        quantity: quantity
+    let submitButton = productForm.querySelector("button[type='submit']");
+    if (submitButton) { submitButton.disabled = true; submitButton.textContent = selectedProductImage ? "Uploading image…" : "Adding product…"; }
+    uploadProductImage(selectedProductImage).then(function (imageUrl) {
+        products.push({
+            name: name.trim(),
+            price: price,
+            quantity: quantity,
+            image_url: imageUrl || ""
+        });
+
+        displaySalesHistory();
+        displayBusinessReports();
+        displayProducts();
+        productForm.reset();
+        resetProductImage();
+        alert("Product added successfully and published to the buyer marketplace.");
+    }).catch(function (error) {
+        alert(error.message || "The product image could not be uploaded. Please try again.");
+    }).finally(function () {
+        if (submitButton) { submitButton.disabled = false; submitButton.textContent = "Add Product"; }
     });
-
-    displaySalesHistory();
-displayBusinessReports();
-displayProducts();
-
-    productForm.reset();
 
 });
 displayProducts();

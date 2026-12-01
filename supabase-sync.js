@@ -366,7 +366,7 @@
         var uid = session.user.id;
         var stored = localStorage.getItem(UID_KEY);
         if (stored && stored !== uid) clearLocalData();                // different person on this device
-        nativeSet.call(localStorage, UID_KEY, uid);
+            nativeSet.call(localStorage, UID_KEY, uid);
 
         showLoading();
         return loadProfile().then(function (profile) {
@@ -374,6 +374,7 @@
             nativeSet.call(localStorage, "growbridgeRole", role);
             var onShop = document.body.dataset.app === "shop";
             if (role === "buyer" && !onShop) { location.replace("shop.html"); return new Promise(function () {}); }
+            if (role === "seller" && onShop) { location.replace("dashboard.html"); return new Promise(function () {}); }
             if (role === "buyer") return;                              // buyers have no seller data to sync
             return flush().then(pull).then(pullStock).then(function () { setStatus("saved"); }).catch(function () { setStatus("offline"); });
         });

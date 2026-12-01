@@ -206,7 +206,8 @@
             var mode = "in";
             var card = el("div", "gb-auth-card");
             var title = el("h1", "", "GrowBridge");
-            var sub = el("p", "gb-auth-sub", "Sign in to open your business");
+            var onShopPage = document.body.dataset.app === "shop";
+            var sub = el("p", "gb-auth-sub", onShopPage ? "Sign in to shop from trusted local sellers" : "Sign in to manage your business");
             var tabs = el("div", "gb-auth-tabs");
             var tIn = el("button", "on", "Sign in");
             var tUp = el("button", "", "Create account");
@@ -227,10 +228,10 @@
             var msg = el("p", "gb-auth-msg", note || "");
             msg.setAttribute("role", "alert");
 
-            var who = "buyer";
+            var who = onShopPage ? "buyer" : "seller";
             var roleBox = el("div", "gb-auth-tabs");
-            var rBuy = el("button", "on", "I am a buyer");
-            var rSell = el("button", "", "I am a seller");
+            var rBuy = el("button", who === "buyer" ? "on" : "", "I am a buyer");
+            var rSell = el("button", who === "seller" ? "on" : "", "I am a seller");
             rBuy.type = rSell.type = "button";
             roleBox.hidden = true;
             roleBox.append(rBuy, rSell);

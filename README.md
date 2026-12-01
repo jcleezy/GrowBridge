@@ -33,3 +33,5 @@ MUFASA
 ### Project Status
 
 Under Development.
+
+Password recovery returns to `reset-password.html` on the GrowBridge site.

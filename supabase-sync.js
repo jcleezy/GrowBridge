@@ -285,7 +285,8 @@
             forgot.addEventListener("click", function () {
                 var e = email.value.trim();
                 if (!e) { say("Enter your email first."); return; }
-                client.auth.resetPasswordForEmail(e).then(function (res) {
+                var resetUrl = new URL("reset-password.html", window.location.href).href;
+                client.auth.resetPasswordForEmail(e, { redirectTo: resetUrl }).then(function (res) {
                     say(res.error ? friendly(res.error) : "Password reset link sent to your email.", !res.error);
                 });
             });
